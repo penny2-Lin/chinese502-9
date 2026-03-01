@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>琉璃之海的藍色秘密</title>
+    <style>
+        :root {
+            --primary-color: #0077b6; /* 湛藍海色 */
+            --secondary-color: #f0faff;
+            --accent-color: #ffbe0b; /* 陽光金色 */
+            --text-color: #023e8a;
+            --blue-hole: #00b4d8;
+            --correct-color: #2a9d8f;
+            --wrong-color: #e63946;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            border: 1px solid #caf0f8;
+        }
+
+        /* 標題與圖示整合區塊 */
+        .illustration {
+            width: 100%;
+            min-height: 140px;
+            background: linear-gradient(135deg, #023e8a 0%, #00b4d8 100%);
+            margin-bottom: 30px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            gap: 15px;
+            box-shadow: 0 6px 20px rgba(2, 62, 138, 0.3);
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .illustration h1 {
+            color: white;
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 0;
+            padding: 0;
+            border-bottom: none;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .character {
+            font-size: 55px;
+            animation: floating 3s infinite ease-in-out;
+            display: inline-block;
+            z-index: 2;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        .story-content {
+            line-height: 2.5;
+            font-size: 1.15rem;
+            text-align: justify;
+            margin-bottom: 40px;
+            background: #faffff;
+            padding: 30px;
+            border-radius: 20px;
+            border-right: 8px solid var(--primary-color);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.03);
+        }
+
+        /* 基礎空格樣式 */
+        .blank {
+            display: inline-block;
+            min-width: 95px;
+            border-bottom: 2px solid var(--blue-hole);
+            color: var(--blue-hole);
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            padding: 0 8px;
+            margin: 0 4px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        /* 答對樣式 */
+        .blank.correct { 
+            color: var(--correct-color); 
+            border-bottom: 2px solid transparent; 
+            text-decoration: none !important;
+        }
+
+        /* 答錯樣式：紅色、刪除線、紅色底線 */
+        .blank.wrong { 
+            color: var(--wrong-color) !important; 
+            border-bottom: 2px solid var(--wrong-color) !important; 
+            text-decoration: line-through !important;
+            text-decoration-color: var(--wrong-color);
+            text-decoration-thickness: 2px;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            background: #eaf4f4;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            border: 2px dashed #90e0ef;
+        }
+
+        .word-item {
+            background: white;
+            border: 2px solid var(--primary-color);
+            padding: 8px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .word-item:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .word-item.selected {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #333;
+        }
+
+        .word-item.used {
+            opacity: 0.3;
+            cursor: default;
+            pointer-events: none;
+            background: #d1d1d1;
+            border-color: #b1b1b1;
+            color: #777;
+        }
+
+        .detail-panel {
+            background: #fff9db;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 6px solid #fb8500;
+            display: none;
+            animation: slideIn 0.4s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-title {
+            font-weight: bold;
+            color: #fb8500;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 1.2rem;
+            border-radius: 35px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(2, 62, 138, 0.3);
+        }
+
+        button:hover {
+            background: #0077b6;
+            transform: scale(1.05);
+        }
+
+        .feedback-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 0 70px rgba(0,0,0,0.4);
+            z-index: 100;
+            text-align: center;
+            display: none;
+            min-width: 380px;
+        }
+
+        .overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 90;
+        }
+
+        @media (max-width: 650px) {
+            .illustration {
+                flex-direction: column;
+                padding: 25px 15px;
+            }
+            .illustration h1 {
+                font-size: 1.6rem;
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 整合標題與圖示的 Banner -->
+        <div class="illustration">
+            <span class="character">🐬</span>
+            <h1>琉璃之海的藍色秘密</h1>
+            <span class="character">🌊</span>
+        </div>
+
+        <!-- 詞語自學區 -->
+        <div id="detailPanel" class="detail-panel">
+            <div id="detailTitle" class="detail-title">海洋知識筆記</div>
+            <div id="detailContent"></div>
+        </div>
+
+        <!-- 詞庫區 -->
+        <div class="word-bank" id="wordBank">
+            <!-- 由 JS 動態生成 -->
+        </div>
+
+        <!-- 文章內容 -->
+        <div class="story-content" id="storyContent">
+            清晨的海面平滑如鏡，陽光灑落時，波光粼粼的質感簡直就像一片巨大的清透<span class="blank" data-answer="玻璃"></span>。潛水教練提醒我們，觀察自然要順應<span class="blank" data-answer="潮汐"></span>的規律。在我們整理裝備時，岸邊觀察到魚群跳躍的人們不禁興奮地<span class="blank" data-answer="鼓譟"></span>起來。
+            <br><br>
+            我們背起重重的<span class="blank" data-answer="氧氣筒"></span>，緩緩潛入這座無邊無際的「藍色<span class="blank" data-answer="牧場"></span>」。水下的世界讓人屏息，光線穿透海水後折射出的色彩，讓珊瑚礁群看起來如同五彩奪目的<span class="blank" data-answer="琉璃"></span>。在繽紛的岩縫間，鮮艷的小丑魚正靈巧地穿梭在<span class="blank" data-answer="海葵"></span>的觸手中。
+            <br><br>
+            我們驚喜地看見一群活潑的<span class="blank" data-answer="海豚"></span>從身邊游過，牠們好奇的眼神彷彿在向我們打招呼。遠處，那充滿威嚴且神祕的<span class="blank" data-answer="鯊魚"></span>緩緩游移。最令我震撼的是，一頭體型龐大的<span class="blank" data-answer="抹香鯨"></span>在深處現身，在深藍海水的<span class="blank" data-answer="襯托"></span>下，更<span class="blank" data-answer="凸顯"></span>出生命在浩瀚海洋中的尊貴。
+            <br><br>
+            能夠親眼<span class="blank" data-answer="見證"></span>大自然的壯麗，是何等幸運的事。教練說，如果我們在探索過程中對海洋生物有任何驚擾，也請大自然多多<span class="blank" data-answer="海涵"></span>，因為我們來到這裡，是為了學習如何更好地愛護這片湛藍。
+        </div>
+
+        <div class="controls">
+            <button onclick="checkAnswers()">核對答案，探索深海</button>
+            <button onclick="resetGame()" style="background:#90a4ae; margin-left:10px; box-shadow:none;">重新開始</button>
+        </div>
+    </div>
+
+    <!-- 彈窗與遮罩 -->
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback-modal" id="feedbackModal">
+        <h2 id="feedbackTitle">結算報告</h2>
+        <p id="feedbackText"></p>
+        <button onclick="closeModal()">繼續探索</button>
+    </div>
+
+    <script>
+        const vocabulary = {
+            "海涵": { def: "說人度量大或請人寬諒的話。", ex: "我的樂曲演奏到此結束，請大家多多海涵。" },
+            "海葵": { def: "呈圓柱形，頂端有毒刺觸手，可用來捕食生物。", ex: "小丑魚身上有黏膜，保護牠們不會被海葵螫傷。" },
+            "鯊魚": { def: "肉食性魚類，性情凶猛。", ex: "鯊魚聞到血腥味，就會立刻追尋目標。" },
+            "海豚": { def: "有很好的記憶力與學習力，是相當聰明的海洋哺乳動物。", ex: "海豚智商很高，是海洋中的天才。" },
+            "抹香鯨": { def: "齒鯨中最大的一種，頭大而方。", ex: "沙灘上出現抹香鯨擱淺，救援團隊正全力搶救。" },
+            "潮汐": { def: "海水受日、月引力作用而發生的週期性漲落現象。", ex: "潮汐具有週期性，平均每隔半天多漲落一次。" },
+            "鼓譟": { def: "眾人一起發出呼喊喧鬧的聲音。", ex: "球迷看著精采的比賽，大聲鼓譟為隊伍加油。" },
+            "牧場": { def: "放養牛、羊等家畜的場所。", ex: "這片牧場綠意盎然，十分適合飼養牛隻。" },
+            "氧氣筒": { def: "耐高壓，內貯液態氧的鋼筒。潛水與醫療必備。", ex: "潛水員必須攜帶氧氣筒，才能在水下呼吸。" },
+            "琉璃": { def: "一種半透明釉料或天然有光澤的寶石。", ex: "皇宮的屋頂鋪滿金黃色的琉璃瓦，看起來十分耀眼。" },
+            "凸顯": { def: "凸出顯現。", ex: "他喜歡穿著奇裝異服，凸顯自己的與眾不同。" },
+            "襯托": { def: "烘托，使主體明顯。", ex: "在大片綠地的襯托下，這棟古堡顯得更加壯觀。" },
+            "見證": { def: "當場目睹而可以作證的人或物。", ex: "這張舊照片見證了這座城市數十年來的變遷。" },
+            "玻璃": { def: "透明或半透明的堅硬物質，可用於窗戶或鏡子。", ex: "車子的擋風玻璃被大石頭撞裂了。" }
+        };
+
+        let selectedWord = null;
+
+        function init() {
+            const wordBank = document.getElementById('wordBank');
+            const words = Object.keys(vocabulary);
+            const shuffled = words.sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(word => {
+                const div = document.createElement('div');
+                div.className = 'word-item';
+                div.innerText = word;
+                div.onclick = () => selectWord(word, div);
+                wordBank.appendChild(div);
+            });
+
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                blank.onclick = () => fillBlank(blank);
+            });
+        }
+
+        function selectWord(word, element) {
+            document.querySelectorAll('.word-item').forEach(el => el.classList.remove('selected'));
+            
+            const panel = document.getElementById('detailPanel');
+            const content = document.getElementById('detailContent');
+            const title = document.getElementById('detailTitle');
+            
+            panel.style.display = 'block';
+            title.innerText = `🐳 詞語百科：${word}`;
+            content.innerHTML = `<p><strong>【意思】</strong>${vocabulary[word].def}</p><p><strong>【例句】</strong>${vocabulary[word].ex}</p>`;
+
+            selectedWord = word;
+            element.classList.add('selected');
+        }
+
+        function fillBlank(blank) {
+            blank.classList.remove('correct', 'wrong');
+
+            if (!selectedWord) {
+                if (blank.innerText) {
+                    const currentWord = blank.innerText;
+                    selectWord(currentWord, findWordItem(currentWord));
+                }
+                return;
+            }
+
+            if (blank.innerText) {
+                const oldWord = blank.innerText;
+                const oldItem = findWordItem(oldWord);
+                if (oldItem) oldItem.classList.remove('used');
+            }
+
+            blank.innerText = selectedWord;
+            
+            const selectedItem = document.querySelector('.word-item.selected');
+            if (selectedItem) selectedItem.classList.add('used');
+
+            selectedWord = null;
+            document.querySelectorAll('.word-item').forEach(el => el.classList.remove('selected'));
+        }
+
+        function findWordItem(word) {
+            return Array.from(document.querySelectorAll('.word-item')).find(el => el.innerText === word);
+        }
+
+        function checkAnswers() {
+            const blanks = document.querySelectorAll('.blank');
+            let correctCount = 0;
+
+            blanks.forEach(blank => {
+                const answer = blank.getAttribute('data-answer');
+                const userVal = blank.innerText;
+
+                blank.classList.remove('correct', 'wrong');
+
+                if (userVal === answer) {
+                    blank.classList.add('correct');
+                    correctCount++;
+                } else if (userVal) {
+                    blank.classList.add('wrong');
+                }
+            });
+
+            const modal = document.getElementById('feedbackModal');
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('feedbackTitle');
+            const text = document.getElementById('feedbackText');
+
+            modal.style.display = 'block';
+            overlay.style.display = 'block';
+
+            if (correctCount === blanks.length) {
+                title.innerText = "🔱 深海探索家！";
+                text.innerText = "完美達成！你對這些海洋詞語的理解就像海水一樣深厚。";
+            } else {
+                title.innerText = "🌊 浮出水面再思考";
+                text.innerText = `你答對了 ${correctCount} 個詞語。紅色刪除線代表位置不正確，請參考詞語百科並再次觀察文章脈絡喔！`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('feedbackModal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function resetGame() {
+            location.reload();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
